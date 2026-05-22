@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>PraktiTrack</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Google+Sans+Display:wght@300;400;500&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══ TOKENS ═══ */
+:root{
+  --pri:#1a73e8;--pri-c:#d3e3fd;--on-pri:#fff;
+  --sec:#1e8e3e;--ter:#e37400;--err:#c5221f;--warn:#f29900;
+  --bg:#f8f9ff;--surf:#fff;--surf2:#f1f3f4;--surf3:#e8eaed;
+  --out:#dadce0;--out2:#e8eaed;
+  --tx:#202124;--tx2:#5f6368;--tx3:#80868b;
+  --r4:4px;--r8:8px;--r12:12px;--r16:16px;--r20:20px;--r28:28px;--rpill:100px;
+}
+[data-theme="dark"]{
+  --pri:#8ab4f8;--pri-c:#1a3c6e;--on-pri:#0d2137;
+  --sec:#81c995;--ter:#fdd663;--err:#f28b82;--warn:#fdd663;
+  --bg:#121212;--surf:#1e1e1e;--surf2:#2a2a2a;--surf3:#333;
+  --out:#3c3c3c;--out2:#444;
+  --tx:#e8eaed;--tx2:#9aa0a6;--tx3:#5f6368;
+}
+/* ═══ BASE ═══ */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{color-scheme:light dark}
+body{font-family:'Roboto',sans-serif;background:var(--bg);color:var(--tx);max-width:430px;margin:0 auto;overflow-x:hidden;min-height:100vh;transition:background .2s,color .2s}
+.screen{display:none;flex-direction:column;padding-bottom:88px}
+.screen.active{display:flex}
+::-webkit-scrollbar{width:0}
+/* ═══ TOPBAR ═══ */
+.topbar{position:sticky;top:0;z-index:100;background:var(--bg);border-bottom:1px solid var(--out2);padding:0 4px 0 16px;height:64px;display:flex;align-items:center;justify-content:space-between;transition:background .2s}
+.tb-left .tb-title{font-family:'Google Sans',sans-serif;font-size:22px;font-weight:500;letter-spacing:-.2px;white-space:nowrap}
+.tb-left .tb-sub{font-size:12px;color:var(--tx2);margin-top:1px}
+.tb-right{display:flex;gap:2px}
+.ib{width:40px;height:40px;border-radius:50%;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--tx2);transition:background .15s}
+.ib:hover,.ib:active{background:var(--surf2)}
+.ib svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+/* ═══ NAVBAR ═══ */
+.navbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--surf);border-top:1px solid var(--out2);display:flex;padding-bottom:max(8px,env(safe-area-inset-bottom));z-index:200;transition:background .2s}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 0 4px;cursor:pointer;border:none;background:none;font-family:'Roboto',sans-serif;font-size:11px;font-weight:500;color:var(--tx3);gap:3px;transition:color .15s}
+.ni-pill{width:64px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.ni svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;fill:none}
+.ni.active{color:var(--pri)}
+.ni.active .ni-pill{background:var(--pri-c)}
+/* ═══ FAB ═══ */
+.fab{position:fixed;bottom:92px;right:16px;height:56px;padding:0 20px;border-radius:16px;background:var(--pri);color:#fff;border:none;font-family:'Google Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;display:none;align-items:center;gap:8px;box-shadow:0 3px 10px rgba(26,115,232,.4);z-index:150;transition:transform .15s}
+.fab.v{display:flex}
+.fab:active{transform:scale(.95)}
+.fab svg{width:18px;height:18px;stroke:#fff;stroke-width:2.2;stroke-linecap:round;fill:none}
+/* ═══ CARDS ═══ */
+.card{background:var(--surf);border:1px solid var(--out2);border-radius:var(--r16);padding:16px;margin:0 16px 12px;transition:background .2s,border-color .2s}
+.ctt{font-family:'Google Sans',sans-serif;font-size:12px;font-weight:500;color:var(--tx2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px}
+.ct2{font-family:'Google Sans',sans-serif;font-size:16px;font-weight:500;color:var(--tx);margin-bottom:12px}
+.sec-h{padding:18px 20px 6px;font-family:'Google Sans',sans-serif;font-size:14px;font-weight:500;color:var(--tx2)}
+/* ═══ RING ═══ */
+.ring-wrap{display:flex;justify-content:center;padding:4px 0 16px}
+.ring-c{position:relative;width:160px;height:160px}
+.ring-svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--out2);stroke-width:10}
+.ring-line{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.4,0,.2,1)}
+.ring-mid{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+.ring-num{font-family:'Google Sans Display',sans-serif;font-size:30px;font-weight:400;line-height:1}
+.ring-lbl{font-size:11px;color:var(--tx2);margin-top:3px}
+.ring-pct{font-family:'Google Sans',sans-serif;font-size:13px;font-weight:500;color:var(--pri);margin-top:1px}
+/* ═══ STATS ═══ */
+.stats3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 16px 12px}
+.sbox{background:var(--surf);border:1px solid var(--out2);border-radius:var(--r12);padding:11px 8px;text-align:center;transition:background .2s}
+.sv{font-family:'Google Sans Display',sans-serif;font-size:20px;font-weight:400}
+.sl{font-size:10px;color:var(--tx2);margin-top:2px;font-weight:500}
+/* ═══ PROGRESS ═══ */
+.prog-lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);margin-bottom:5px}
+.prog-track{height:4px;background:var(--out2);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+/* ═══ PK-CARD ═══ */
+.pkc{background:var(--surf);border:1px solid var(--out2);border-radius:var(--r16);padding:15px 15px 13px;margin:0 16px 10px;cursor:pointer;transition:box-shadow .15s,transform .1s,background .2s}
+.pkc:active{transform:scale(.985)}
+.pkc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.pkc-left .pkc-name{font-family:'Google Sans',sans-serif;font-size:16px;font-weight:500}
+.pkc-left .pkc-meta{font-size:12px;color:var(--tx2);margin-top:2px}
+.pkc-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.pill{font-size:11px;font-weight:500;padding:3px 10px;border-radius:var(--rpill);white-space:nowrap}
+.pill-ok{background:var(--p2b,#e6f4ea);color:var(--p2t,#137333)}
+.pill-plan{background:var(--pri-c);color:var(--p1t,#1557b0)}
+.pill-done{background:var(--surf2);color:var(--tx3)}
+.pill-warn{background:#fff3e0;color:#e65100}
+.pill-err{background:#fce8e8;color:#c5221f}
+/* ═══ WARN BANNER ═══ */
+.warn-banner{display:flex;align-items:flex-start;gap:10px;background:#fff3e0;border:1px solid #ffcc80;border-radius:var(--r12);padding:10px 12px;margin:0 16px 10px;font-size:12px;color:#bf360c;line-height:1.5}
+.warn-banner.err{background:#fce8e8;border-color:#ef9a9a;color:#b71c1c}
+.warn-banner svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;stroke-linecap:round;fill:none;flex-shrink:0;margin-top:1px}
+[data-theme="dark"] .warn-banner{background:#3d2600;border-color:#ff8f00;color:#ffcc80}
+[data-theme="dark"] .warn-banner.err{background:#4e1a1a;border-color:#ef5350;color:#ffcdd2}
+/* ═══ REGELCHECK ═══ */
+.rkrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--out2);font-size:13px}
+.rkrow:last-child{border-bottom:none;padding-bottom:0}
+.rk-dot{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rk-dot svg{width:10px;height:10px;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;fill:none}
+.dot-ok{background:#e6f4ea;color:#137333}
+.dot-warn{background:#fff3e0;color:#e65100}
+.dot-err{background:#fce8e8;color:#c5221f}
+[data-theme="dark"] .dot-ok{background:#1a3d29;color:#81c995}
+[data-theme="dark"] .dot-warn{background:#3d2600;color:#fdd663}
+[data-theme="dark"] .dot-err{background:#4e1a1a;color:#f28b82}
+/* ═══ FRISTEN ═══ */
+.frrow{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--out2)}
+.frrow:last-child{border-bottom:none}
+.fr-ico{width:36px;height:36px;border-radius:var(--r8);display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--surf2);flex-shrink:0}
+.fr-body{flex:1}.fr-t{font-size:13px;font-weight:500}.fr-s{font-size:11px;color:var(--tx2);margin-top:2px}
+.fr-badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:var(--rpill);white-space:nowrap;align-self:flex-start}
+.fb-u{background:#fce8e8;color:#c5221f}.fb-s{background:#fff3e0;color:#e65100}.fb-o{background:#e6f4ea;color:#137333}
+[data-theme="dark"] .fb-u{background:#4e1a1a;color:#f28b82}
+[data-theme="dark"] .fb-s{background:#3d2600;color:#fdd663}
+[data-theme="dark"] .fb-o{background:#1a3d29;color:#81c995}
+/* ═══ KALENDER ═══ */
+.cal-nav{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 4px}
+.cal-month-lbl{font-family:'Google Sans',sans-serif;font-size:18px;font-weight:500}
+.cal-wh{display:grid;grid-template-columns:repeat(7,1fr);padding:0 16px;margin-bottom:2px}
+.cal-wl{text-align:center;font-size:11px;font-weight:500;color:var(--tx2);padding:4px 0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:0 16px}
+.cd{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:13px;border-radius:50%;cursor:pointer;position:relative;transition:background .1s}
+.cd.other{color:var(--tx3)}
+.cd.today{background:var(--pri);color:#fff;font-weight:500}
+.cd.we:not(.today){color:var(--tx3)}
+.cd.ferien:not(.today){background:#fff3e0;color:#e65100;font-weight:500}
+[data-theme="dark"] .cd.ferien:not(.today){background:#3d2600;color:#fdd663}
+.cd.schulstart:not(.today),.cd.schulende:not(.today){background:#e6f4ea;color:#137333;font-weight:600}
+[data-theme="dark"] .cd.schulstart:not(.today),.cd.schulende:not(.today){background:#1a3d29;color:#81c995}
+.cd.has-p:not(.today){font-weight:500}
+.cd .hdot{position:absolute;bottom:2px;width:4px;height:4px;border-radius:50%;background:var(--sec)}
+.cd.today .hdot{background:#fff}
+.cal-legend{display:flex;flex-wrap:wrap;gap:8px 14px;padding:10px 16px 6px}
+.cl-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--tx2)}
+.cl-dot{width:8px;height:8px;border-radius:50%}
+/* Week bar */
+.wbar{display:flex;gap:4px;padding:6px 0 4px}
+.wd{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.wd-l{font-size:10px;color:var(--tx2);font-weight:500}
+.wd-t{width:100%;height:48px;background:var(--surf2);border-radius:var(--r4);position:relative;overflow:hidden}
+.wd-f{position:absolute;bottom:0;left:0;right:0;border-radius:var(--r4);transition:height .5s}
+.wd-h{font-size:9px;color:var(--tx3);font-family:monospace}
+/* ═══ TABS ═══ */
+.pk-tabs{display:flex;gap:8px;padding:10px 16px;overflow-x:auto;scrollbar-width:none}
+.pk-tabs::-webkit-scrollbar{display:none}
+.pkt{flex-shrink:0;padding:6px 16px;border-radius:var(--rpill);border:1.5px solid var(--out);background:transparent;font-family:'Google Sans',sans-serif;font-size:13px;font-weight:500;color:var(--tx2);cursor:pointer;transition:all .15s}
+.pkt.a{border-color:currentColor}
+/* ═══ STUNDEN EINTRÄGE ═══ */
+.lim-row{background:var(--surf);border:1px solid var(--out2);border-radius:var(--r16);padding:13px 16px;margin:0 16px 12px;display:flex;align-items:center;justify-content:space-between;transition:background .2s}
+.lim-v{font-family:'Google Sans Display',sans-serif;font-size:26px;font-weight:400}
+.lim-l{font-size:12px;color:var(--tx2);margin-top:1px}
+.erow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--out2)}
+.erow:last-child{border-bottom:none}
+.er-d{min-width:38px;text-align:center}
+.er-day{font-family:'Google Sans Display',sans-serif;font-size:20px;line-height:1}
+.er-wd{font-size:10px;color:var(--tx3)}
+.er-body{flex:1}
+.er-h{font-size:14px;font-weight:500}
+.er-info{font-size:11px;color:var(--tx2);margin-top:1px}
+.er-tag{font-size:10px;font-weight:500;padding:2px 8px;border-radius:var(--rpill)}
+.tag-k{background:#fce8e8;color:#c5221f}
+.tag-f{background:var(--surf2);color:var(--tx3)}
+[data-theme="dark"] .tag-k{background:#4e1a1a;color:#f28b82}
+.er-del{border:none;background:none;cursor:pointer;color:var(--tx3);font-size:18px;padding:6px;border-radius:50%;line-height:1}
+.er-del:hover{background:var(--surf2)}
+/* ═══ REFLEXION ═══ */
+.rbtn{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:var(--r12);background:var(--surf2);border:none;font-family:'Roboto',sans-serif;font-size:13px;color:var(--tx);cursor:pointer;margin-bottom:8px;text-align:left;transition:background .15s}
+.rbtn:last-child{margin-bottom:0}
+.rbtn:hover{background:var(--out2)}
+.rbtn-em{font-size:18px;flex-shrink:0}
+.rbtn-sv{font-size:10px;color:var(--sec);font-weight:500;margin-left:auto}
+/* ═══ DOK ═══ */
+.dok-ph{display:flex;align-items:center;gap:8px;padding:14px 16px 6px}
+.dok-pn{font-family:'Google Sans',sans-serif;font-size:15px;font-weight:500}
+.dok-r{display:flex;align-items:center;gap:12px;padding:11px 16px;cursor:pointer;transition:background .1s;border-radius:var(--r8);margin:0 8px}
+.dok-r:active{background:var(--surf2)}
+.dok-circle{width:24px;height:24px;border-radius:50%;flex-shrink:0;border:2px solid var(--out);display:flex;align-items:center;justify-content:center;transition:all .2s}
+.dok-circle.ck{background:var(--sec);border-color:var(--sec)}
+.dok-circle svg{display:none;width:13px;height:13px;stroke:#fff;stroke-width:2.5;stroke-linecap:round;fill:none}
+.dok-circle.ck svg{display:block}
+.dok-tx{flex:1}.dok-tn{font-size:14px;font-weight:500}.dok-ts{font-size:11px;color:var(--tx2);margin-top:1px}
+.dok-fb{font-size:10px;font-weight:500;padding:2px 8px;border-radius:var(--rpill)}
+.dfb-u{background:#fce8e8;color:#c5221f}.dfb-n{background:var(--surf2);color:var(--tx3)}
+[data-theme="dark"] .dfb-u{background:#4e1a1a;color:#f28b82}
+.dok-div{height:1px;background:var(--out2);margin:6px 16px}
+/* ═══ SETTINGS ═══ */
+.sg{margin:0 16px 12px;background:var(--surf);border:1px solid var(--out2);border-radius:var(--r16);overflow:hidden;transition:background .2s}
+.sr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--out2)}
+.sr:last-child{border-bottom:none}
+.sr-l .sr-t{font-size:14px;font-weight:500}
+.sr-l .sr-s{font-size:12px;color:var(--tx2);margin-top:2px}
+.tog{width:48px;height:28px;border-radius:14px;background:var(--out);position:relative;cursor:pointer;border:none;transition:background .2s;flex-shrink:0}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.tog.on{background:var(--pri)}
+.tog.on::after{transform:translateX(20px)}
+.md-chip{font-size:12px;font-weight:500;padding:4px 12px;border-radius:var(--rpill);background:var(--pri-c);color:var(--p1t,#1557b0)}
+/* ═══ SHEET ═══ */
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:none;align-items:flex-end;justify-content:center}
+.backdrop.open{display:flex}
+.sheet{background:var(--surf);border-radius:28px 28px 0 0;width:100%;max-width:430px;max-height:92vh;overflow-y:auto;padding-bottom:max(20px,env(safe-area-inset-bottom));animation:sup .28s cubic-bezier(.4,0,.2,1);transition:background .2s}
+@keyframes sup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sh{width:32px;height:4px;background:var(--out);border-radius:2px;margin:12px auto 0}
+.sheet-title{font-family:'Google Sans',sans-serif;font-size:20px;font-weight:500;padding:16px 24px 10px}
+.sheet-body{padding:0 24px 8px}
+/* ═══ FORM ═══ */
+.fg{margin-bottom:14px}
+.fl{font-size:12px;font-weight:500;color:var(--tx2);margin-bottom:5px;display:block;letter-spacing:.3px}
+.fi{width:100%;padding:11px 13px;background:var(--surf2);border:1px solid var(--out);border-radius:var(--r8);color:var(--tx);font-family:'Roboto',sans-serif;font-size:14px;transition:border-color .15s,background .2s}
+.fi:focus{outline:none;border-color:var(--pri);background:var(--surf)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fs{width:100%;padding:11px 13px;background:var(--surf2);border:1px solid var(--out);border-radius:var(--r8);color:var(--tx);font-family:'Roboto',sans-serif;font-size:14px;appearance:none}
+.fcalc{background:var(--pri-c);border-radius:var(--r8);padding:10px 13px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.fcalc span{font-size:13px;color:var(--p1t,#1557b0)}
+.fcalc strong{font-family:'Google Sans',sans-serif;font-size:16px;color:var(--p1t,#1557b0)}
+[data-theme="dark"] .fcalc{background:var(--pri-c)}
+[data-theme="dark"] .fcalc span,[data-theme="dark"] .fcalc strong{color:#c2d9fd}
+/* Color picker */
+.color-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.cp{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:transform .15s,border-color .15s;flex-shrink:0}
+.cp.sel{border-color:var(--tx);transform:scale(1.15)}
+/* ═══ BUTTONS ═══ */
+.btn-f{width:100%;padding:14px;border-radius:var(--rpill);background:var(--pri);color:#fff;border:none;font-family:'Google Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:opacity .15s}
+.btn-f:active{opacity:.85}
+.btn-t{width:100%;padding:14px;border-radius:var(--rpill);background:var(--surf2);color:var(--tx);border:none;font-family:'Google Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;margin-top:10px}
+.btn-t:active{background:var(--out2)}
+.btn-err{width:100%;padding:14px;border-radius:var(--rpill);background:#fce8e8;color:#c5221f;border:none;font-family:'Google Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;margin-top:10px}
+[data-theme="dark"] .btn-err{background:#4e1a1a;color:#f28b82}
+.btn-sm{padding:6px 14px;border-radius:var(--rpill);background:none;border:1px solid var(--out);color:var(--tx);font-family:'Google Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s}
+.btn-sm:hover{background:var(--surf2)}
+/* ═══ TOGGLE ROW (for sheet) ═══ */
+.tog-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--out2)}
+.tog-row:last-of-type{border-bottom:none}
+.tog-row-l .trl{font-size:14px;font-weight:500}
+.tog-row-l .trs{font-size:12px;color:var(--tx2);margin-top:2px}
+/* ═══ TIPPS ═══ */
+.tip-card{background:var(--surf);border:1px solid var(--out2);border-radius:var(--r16);padding:16px;margin:0 16px 12px;transition:background .2s}
+.tip-num{width:28px;height:28px;border-radius:50%;background:var(--pri-c);color:var(--pri);font-family:'Google Sans',sans-serif;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tip-row{display:flex;gap:12px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--out2)}
+.tip-row:last-child{border-bottom:none}
+.tip-body .tip-t{font-size:14px;font-weight:500;margin-bottom:3px}
+.tip-body .tip-s{font-size:12px;color:var(--tx2);line-height:1.5}
+/* ═══ SNACKBAR ═══ */
+.snack{position:fixed;bottom:88px;left:50%;transform:translateX(-50%) translateY(10px);background:#323232;color:#fff;border-radius:var(--r8);padding:11px 20px;font-size:13px;font-weight:500;z-index:1000;opacity:0;transition:all .25s;white-space:nowrap;pointer-events:none;max-width:320px;text-align:center}
+.snack.s{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ═══ EMPTY ═══ */
+.empty{display:flex;flex-direction:column;align-items:center;padding:32px 24px;gap:8px;text-align:center}
+.empty-ico{font-size:40px}
+.empty-t{font-family:'Google Sans',sans-serif;font-size:15px;font-weight:500}
+.empty-s{font-size:13px;color:var(--tx2);line-height:1.5}
+/* ═══ MISC ═══ */
+.mt8{margin-top:8px}.mt12{margin-top:12px}.divider{height:1px;background:var(--out2);margin:4px 0}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ SCREEN: DASHBOARD ═══════════ -->
+<div class="screen active" id="sc-dash">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-title" id="dash-greet">Übersicht</div>
+      <div class="tb-sub" id="dash-date"></div>
+    </div>
+    <div class="tb-right">
+      <button class="ib" onclick="openSheet('sh-stunden')" title="Stunden eintragen">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-area" style="overflow-y:auto;flex:1">
+    <div id="dash-warnings"></div>
+    <div class="card" style="margin-top:12px">
+      <div class="ctt">Gesamtfortschritt</div>
+      <div class="ring-wrap">
+        <div class="ring-c">
+          <svg class="ring-svg" width="160" height="160" viewBox="0 0 160 160">
+            <circle class="ring-bg" cx="80" cy="80" r="68"/>
+            <circle class="ring-line" id="ring-main" cx="80" cy="80" r="68"
+              stroke="#1a73e8" stroke-dasharray="427.3" stroke-dashoffset="427.3"/>
+          </svg>
+          <div class="ring-mid">
+            <div class="ring-num" id="ring-h">0</div>
+            <div class="ring-lbl">von 960 Std.</div>
+            <div class="ring-pct" id="ring-p">0%</div>
+          </div>
+        </div>
+      </div>
+      <div class="stats3" style="margin:0 0 4px">
+        <div class="sbox"><div class="sv" id="sw">38</div><div class="sl">Pl. Wochen</div></div>
+        <div class="sbox"><div class="sv" id="sr">960</div><div class="sl">Noch offen</div></div>
+        <div class="sbox"><div class="sv" id="sf">–</div><div class="sl">Fertig ca.</div></div>
+      </div>
+    </div>
+    <div class="sec-h">Meine Praktika</div>
+    <div id="pk-list"></div>
+    <button class="btn-sm" style="margin:0 16px 16px;display:flex;align-items:center;gap:6px" onclick="openSheet('sh-add-pk')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Praktikum hinzufügen
+    </button>
+    <div class="card">
+      <div class="ctt">Regelcheck</div>
+      <div id="regel-list"></div>
+    </div>
+    <div class="card">
+      <div class="ctt">Anstehende Fristen</div>
+      <div id="frist-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SCREEN: KALENDER ═══════════ -->
+<div class="screen" id="sc-kal">
+  <div class="topbar">
+    <div class="tb-left"><div class="tb-title">Kalender</div></div>
+    <div class="tb-right">
+      <button class="ib" id="kal-tab-cal" onclick="showKalTab('cal')" title="Kalender" style="color:var(--pri)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>
+      </button>
+      <button class="ib" id="kal-tab-tips" onclick="showKalTab('tips')" title="Tipps">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="scroll-area" style="overflow-y:auto;flex:1">
+    <!-- Kalender tab -->
+    <div id="kal-cal">
+      <div class="cal-nav">
+        <div class="cal-month-lbl" id="cal-lbl"></div>
+        <div style="display:flex;gap:2px">
+          <button class="ib" onclick="calMove(-1)"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></button>
+          <button class="ib" onclick="calMove(1)"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
+        </div>
+      </div>
+      <div class="cal-wh">
+        <div class="cal-wl">Mo</div><div class="cal-wl">Di</div><div class="cal-wl">Mi</div>
+        <div class="cal-wl">Do</div><div class="cal-wl">Fr</div><div class="cal-wl">Sa</div><div class="cal-wl">So</div>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-legend" id="cal-leg"></div>
+      <div class="card">
+        <div class="ctt">Diese Woche</div>
+        <div class="wbar" id="wbar"></div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);padding-top:4px">
+          <span>Wochenstunden</span>
+          <strong id="wbar-tot" style="font-family:'Google Sans',sans-serif;color:var(--tx)">0h</strong>
+        </div>
+      </div>
+      <div class="card" id="day-card" style="display:none">
+        <div class="ct2" id="day-title"></div>
+        <div id="day-body"></div>
+      </div>
+    </div>
+    <!-- Tipps tab -->
+    <div id="kal-tips" style="display:none">
+      <div class="sec-h">So planst du klug 💡</div>
+      <div id="tips-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SCREEN: STUNDEN ═══════════ -->
+<div class="screen" id="sc-std">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="tb-title">Stunden</div>
+      <div class="tb-sub" id="std-sub">Wähle ein Praktikum</div>
+    </div>
+  </div>
+  <div class="scroll-area" style="overflow-y:auto;flex:1">
+    <div class="pk-tabs" id="pk-tabs"></div>
+    <div class="lim-row">
+      <div>
+        <div class="lim-v"><span id="lim-ist">0</span><span style="font-size:15px;color:var(--tx2)">h / <span id="lim-max">40</span>h</span></div>
+        <div class="lim-l" id="lim-type">Diese Woche</div>
+        <div class="prog-track mt8" style="width:140px"><div class="prog-fill" id="lim-bar" style="width:0%"></div></div>
+      </div>
+      <div style="font-size:26px" id="lim-ico">✅</div>
+    </div>
+    <div class="card">
+      <div class="ctt">Einträge · <span id="pk-tot-lbl">0h</span></div>
+      <div id="eintrag-list"></div>
+    </div>
+    <div class="card">
+      <div class="ctt">Reflexion & Notizen</div>
+      <button class="rbtn" onclick="openReflex(0)"><span class="rbtn-em">💭</span>Bedeutung für mich<span class="rbtn-sv" id="rs-0" style="display:none">✓ Gespeichert</span></button>
+      <button class="rbtn" onclick="openReflex(1)"><span class="rbtn-em">👥</span>Bedeutung für andere<span class="rbtn-sv" id="rs-1" style="display:none">✓ Gespeichert</span></button>
+      <button class="rbtn" onclick="openReflex(2)"><span class="rbtn-em">🌍</span>Gesellschaftliche Bedeutung<span class="rbtn-sv" id="rs-2" style="display:none">✓ Gespeichert</span></button>
+      <button class="rbtn" onclick="openReflex(3)"><span class="rbtn-em">📝</span>Freie Notiz<span class="rbtn-sv" id="rs-3" style="display:none">✓ Gespeichert</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SCREEN: DOKUMENTE ═══════════ -->
+<div class="screen" id="sc-dok">
+  <div class="topbar">
+    <div class="tb-left"><div class="tb-title">Dokumente</div><div class="tb-sub">Formulare & Checklisten</div></div>
+  </div>
+  <div class="scroll-area" style="overflow-y:auto;flex:1">
+    <div id="dok-content"></div>
+    <div class="card" style="margin-top:4px">
+      <div class="ctt">Wichtige Hinweise</div>
+      <div style="font-size:13px;color:var(--tx2);line-height:1.7">
+        <p style="margin-bottom:8px"><strong style="color:var(--tx)">Stundennachweis:</strong> Immer auf volle Viertelstunden aufrunden. Mit Kugelschreiber – keine Korrekturen möglich.</p>
+        <p style="margin-bottom:8px"><strong style="color:var(--tx)">Krankheit:</strong> Betrieb sofort informieren. Spätestens am 3. Tag Bescheinigung vorlegen. Krankheitstage mit „A" kennzeichnen.</p>
+        <p><strong style="color:var(--tx)">Tätigkeitsnachweis:</strong> Muss 4 Wochen nach Praktikumsbeginn beim Klassenlehrer vorliegen!</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ SCREEN: EINSTELLUNGEN ═══════════ -->
+<div class="screen" id="sc-set">
+  <div class="topbar">
+    <div class="tb-left"><div class="tb-title">Einstellungen</div></div>
+  </div>
+  <div class="scroll-area" style="overflow-y:auto;flex:1">
+    <div class="sec-h">Profil</div>
+    <div class="sg">
+      <div class="sr"><div class="sr-l"><div class="sr-t">Name</div><div class="sr-s" id="set-name">Nicht gesetzt</div></div><button class="btn-sm" onclick="editName()">Ändern</button></div>
+      <div class="sr"><div class="sr-l"><div class="sr-t">Volljährig</div><div class="sr-s">40h Schulwoche, 60h Ferien</div></div><button class="tog on" id="tog-vj" onclick="togKey('volljahrig')"></button></div>
+      <div class="sr"><div class="sr-l"><div class="sr-t">Schultage / Woche</div><div class="sr-s" id="set-std">2 Tage</div></div><button class="btn-sm" onclick="editSchultage()">Ändern</button></div>
+    </div>
+    <div class="sec-h">Darstellung</div>
+    <div class="sg">
+      <div class="sr"><div class="sr-l"><div class="sr-t">Dark Mode</div><div class="sr-s">Dunkles Design</div></div><button class="tog" id="tog-dark" onclick="togDark()"></button></div>
+    </div>
+    <div class="sec-h">Regelwerk (ATS BBS III Celle)</div>
+    <div class="sg">
+      <div class="sr"><div class="sr-l"><div class="sr-t">Schule</div><div class="sr-s">FOS Sozialpädagogik</div></div><span class="md-chip">FOS Sozpäd.</span></div>
+      <div class="sr"><div class="sr-l"><div class="sr-t">Gesamtstunden</div></div><span class="md-chip">960h</span></div>
+      <div class="sr"><div class="sr-l"><div class="sr-t">Schuljahr</div><div class="sr-s">Start 13.08.2026</div></div><span class="md-chip">2026/27</span></div>
+    </div>
+    <div class="sec-h">Daten</div>
+    <div class="sg">
+      <div class="sr"><div class="sr-l"><div class="sr-t">Exportieren</div><div class="sr-s">Alle Daten als JSON</div></div><button class="btn-sm" onclick="exportData()">Export</button></div>
+      <div class="sr"><div class="sr-l"><div class="sr-t" style="color:#c5221f">Stunden löschen</div><div class="sr-s">Alle Einträge entfernen</div></div><button class="btn-sm" style="border-color:#c5221f;color:#c5221f" onclick="clearStunden()">Löschen</button></div>
+    </div>
+    <div style="text-align:center;padding:24px 0 8px;color:var(--tx3);font-size:12px">PraktiTrack · BBS III Celle · 2026/27</div>
+  </div>
+</div>
+
+<!-- ═══════════ NAVBAR ═══════════ -->
+<nav class="navbar">
+  <button class="ni active" onclick="goTo('dash')" id="n-dash">
+    <div class="ni-pill"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>Start
+  </button>
+  <button class="ni" onclick="goTo('kal')" id="n-kal">
+    <div class="ni-pill"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg></div>Kalender
+  </button>
+  <button class="ni" onclick="goTo('std')" id="n-std">
+    <div class="ni-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg></div>Stunden
+  </button>
+  <button class="ni" onclick="goTo('dok')" id="n-dok">
+    <div class="ni-pill"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>Dokumente
+  </button>
+  <button class="ni" onclick="goTo('set')" id="n-set">
+    <div class="ni-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v3M12 20v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M1 12h3M20 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg></div>Einst.
+  </button>
+</nav>
+
+<button class="fab" id="fab" onclick="openSheet('sh-stunden')">
+  <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Stunden
+</button>
+
+<!-- ═══════════ SHEETS ═══════════ -->
+
+<!-- Sheet: Stunden -->
+<div class="backdrop" id="sh-stunden">
+  <div class="sheet">
+    <div class="sh"></div>
+    <div class="sheet-title">Stunden eintragen</div>
+    <div class="sheet-body">
+      <div class="fg"><label class="fl">Praktikum</label><select class="fs" id="si-pk" onchange="siPkChange()"></select></div>
+      <div class="fg"><label class="fl">Datum</label><input type="date" class="fi" id="si-dat"></div>
+      <div class="fg"><label class="fl">Typ</label>
+        <select class="fs" id="si-typ" onchange="siTypChange()">
+          <option value="normal">Normaler Arbeitstag</option>
+          <option value="ferien">Ferienarbeitszeit</option>
+          <option value="krank">Krankheitstag (A)</option>
+          <option value="frei">Nicht gearbeitet (–)</option>
+        </select>
+      </div>
+      <div id="si-time-wrap">
+        <div class="frow">
+          <div class="fg"><label class="fl">Von</label><input type="time" class="fi" id="si-von" value="08:00" oninput="recalc()"></div>
+          <div class="fg"><label class="fl">Bis</label><input type="time" class="fi" id="si-bis" value="14:00" oninput="recalc()"></div>
+        </div>
+        <div class="fg"><label class="fl">Pause (Min.)</label><input type="number" class="fi" id="si-pause" value="30" min="0" max="120" oninput="recalc()"></div>
+        <div class="fcalc"><span>Gerechnete Arbeitszeit</span><strong id="si-calc">5h 30min</strong></div>
+      </div>
+      <div class="fg"><label class="fl">Notiz (optional)</label><input type="text" class="fi" id="si-note" placeholder="z.B. Morgenkreis, Bastelstunde..."></div>
+      <button class="btn-f" onclick="saveStunden()">Speichern</button>
+      <button class="btn-t" onclick="closeSheet('sh-stunden')">Abbrechen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sheet: Praktikum hinzufügen -->
+<div class="backdrop" id="sh-add-pk">
+  <div class="sheet">
+    <div class="sh"></div>
+    <div class="sheet-title">Neues Praktikum</div>
+    <div class="sheet-body">
+      <div class="fg"><label class="fl">Name</label><input type="text" class="fi" id="npk-name" placeholder="z.B. Grundschule Pestalozzi"></div>
+      <div class="fg"><label class="fl">Typ (für Regelcheck)</label>
+        <select class="fs" id="npk-typ">
+          <option value="grundschule">Grundschule</option>
+          <option value="kindergarten">Kindergarten</option>
+          <option value="ausserhalb">Außerhalb (Jugendtreff, Jugendamt...)</option>
+          <option value="foerderschule">Förderschule / Kinderheim</option>
+          <option value="altenheim">Altenheim (sozialpäd.)</option>
+          <option value="pflege">Pflege (Krankenhaus / stationär)</option>
+          <option value="sonstige">Sonstiges</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Ort / Einrichtung</label><input type="text" class="fi" id="npk-ort" placeholder="z.B. Celle, Hannoversche Str."></div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Start</label><input type="date" class="fi" id="npk-start"></div>
+        <div class="fg"><label class="fl">Ende</label><input type="date" class="fi" id="npk-end"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Ziel-Stunden</label><input type="number" class="fi" id="npk-h" value="200" min="140" max="500"></div>
+        <div class="fg"><label class="fl">Farbe</label>
+          <div class="color-row" id="npk-colors"></div>
+        </div>
+      </div>
+      <div class="divider" style="margin:8px 0 12px"></div>
+      <div style="font-family:'Google Sans',sans-serif;font-size:14px;font-weight:500;margin-bottom:10px">Arbeitszeit-Einstellungen</div>
+      <div class="tog-row">
+        <div class="tog-row-l"><div class="trl">Nur Mo–Mi arbeiten</div><div class="trs">Schulzeit: nur 3 Tage/Woche im Praktikum</div></div>
+        <button class="tog on" id="npk-tog-mobi" onclick="togNpk('mobi')"></button>
+      </div>
+      <div class="tog-row">
+        <div class="tog-row-l"><div class="trl">Ferien einbeziehen</div><div class="trs">Auch in Schulferien arbeiten</div></div>
+        <button class="tog" id="npk-tog-ferien" onclick="togNpk('ferien')"></button>
+      </div>
+      <div class="tog-row">
+        <div class="tog-row-l"><div class="trl">Wochenende möglich</div><div class="trs">Sa/So zählen als Arbeitstage</div></div>
+        <button class="tog" id="npk-tog-we" onclick="togNpk('we')"></button>
+      </div>
+      <div style="height:14px"></div>
+      <button class="btn-f" onclick="saveNewPk()">Praktikum anlegen</button>
+      <button class="btn-t" onclick="closeSheet('sh-add-pk')">Abbrechen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sheet: Praktikum editieren -->
+<div class="backdrop" id="sh-edit-pk">
+  <div class="sheet">
+    <div class="sh"></div>
+    <div class="sheet-title" id="edit-pk-title">Praktikum bearbeiten</div>
+    <div class="sheet-body">
+      <div class="fg"><label class="fl">Name</label><input type="text" class="fi" id="epk-name"></div>
+      <div class="fg"><label class="fl">Typ</label>
+        <select class="fs" id="epk-typ">
+          <option value="grundschule">Grundschule</option>
+          <option value="kindergarten">Kindergarten</option>
+          <option value="ausserhalb">Außerhalb (Jugendtreff, Jugendamt...)</option>
+          <option value="foerderschule">Förderschule / Kinderheim</option>
+          <option value="altenheim">Altenheim (sozialpäd.)</option>
+          <option value="pflege">Pflege (Krankenhaus / stationär)</option>
+          <option value="sonstige">Sonstiges</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Ort</label><input type="text" class="fi" id="epk-ort"></div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Start</label><input type="date" class="fi" id="epk-start"></div>
+        <div class="fg"><label class="fl">Ende</label><input type="date" class="fi" id="epk-end"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Ziel-Stunden</label><input type="number" class="fi" id="epk-h" min="140" max="500"></div>
+        <div class="fg"><label class="fl">Farbe</label>
+          <div class="color-row" id="epk-colors"></div>
+        </div>
+      </div>
+      <div class="divider" style="margin:8px 0 12px"></div>
+      <div style="font-family:'Google Sans',sans-serif;font-size:14px;font-weight:500;margin-bottom:10px">Arbeitszeit-Einstellungen</div>
+      <div class="tog-row">
+        <div class="tog-row-l"><div class="trl">Nur Mo–Mi arbeiten</div><div class="trs">Schulzeit: nur 3 Tage/Woche im Praktikum</div></div>
+        <button class="tog" id="epk-tog-mobi" onclick="togEpk('mobi')"></button>
+      </div>
+      <div class="tog-row">
+        <div class="tog-row-l"><div class="trl">Ferien einbeziehen</div><div class="trs">Auch in Schulferien arbeiten</div></div>
+        <button class="tog" id="epk-tog-ferien" onclick="togEpk('ferien')"></button>
+      </div>
+      <div class="tog-row">
+        <div class="tog-row-l"><div class="trl">Wochenende möglich</div><div class="trs">Sa/So zählen als Arbeitstage</div></div>
+        <button class="tog" id="epk-tog-we" onclick="togEpk('we')"></button>
+      </div>
+      <div style="height:14px"></div>
+      <button class="btn-f" onclick="saveEditPk()">Speichern</button>
+      <button class="btn-err" onclick="deletePk()">Praktikum löschen</button>
+      <button class="btn-t" onclick="closeSheet('sh-edit-pk')">Abbrechen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sheet: Reflexion -->
+<div class="backdrop" id="sh-reflex">
+  <div class="sheet">
+    <div class="sh"></div>
+    <div class="sheet-title" id="reflex-title">Reflexion</div>
+    <div class="sheet-body">
+      <div style="font-size:13px;color:var(--tx2);line-height:1.6;margin-bottom:12px" id="reflex-prompt"></div>
+      <textarea class="fi" id="reflex-text" rows="6" style="resize:none;line-height:1.6" placeholder="Deine Gedanken..."></textarea>
+      <button class="btn-f mt12" onclick="saveReflex()">Speichern</button>
+      <button class="btn-t" onclick="closeSheet('sh-reflex')">Abbrechen</button>
+    </div>
+  </div>
+</div>
+
+<div class="snack" id="snack"></div>
+
+<script>
+// ════════════════════════════════════════════
+//  FERIEN NIEDERSACHSEN 2026/27
+// ════════════════════════════════════════════
+const FERIEN_NDS = [
+  // Sommerferien 2026
+  {name:'Sommerferien',    start:'2026-06-25', end:'2026-08-05'},
+  // Herbstferien 2026
+  {name:'Herbstferien',    start:'2026-10-05', end:'2026-10-16'},
+  // Weihnachtsferien 2026/27
+  {name:'Weihnachtsferien',start:'2026-12-23', end:'2027-01-06'},
+  // Winterferien 2027
+  {name:'Winterferien',    start:'2027-02-01', end:'2027-02-05'},
+  // Osterferien 2027
+  {name:'Osterferien',     start:'2027-04-01', end:'2027-04-16'},
+  // Pfingstferien 2027
+  {name:'Pfingstferien',   start:'2027-05-21', end:'2027-05-28'},
+  // Sommerferien 2027
+  {name:'Sommerferien 2027',start:'2027-06-24',end:'2027-08-04'},
+];
+const SCHULSTART = '2026-08-13';
+const SCHULENDE  = '2027-06-23';
+
+function isFerienDay(d) {
+  return FERIEN_NDS.some(f => d >= f.start && d <= f.end);
+}
+function getFerienName(d) {
+  const f = FERIEN_NDS.find(f => d >= f.start && d <= f.end);
+  return f ? f.name : null;
+}
+
+// ════════════════════════════════════════════
+//  COLORS
+// ════════════════════════════════════════════
+const COLORS = [
+  '#1a73e8','#1e8e3e','#e37400','#9334e6','#c5221f',
+  '#00897b','#d81b60','#6d4c41','#546e7a','#f57c00'
+];
+
+// ════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════
+let S = loadState();
+let curPk = 0;
+let calY, calM;
+let curReflex = 0;
+let curScreen = 'dash';
+let editPkId = null;
+let npkToggles = {mobi:true, ferien:false, we:false};
+let epkToggles = {mobi:true, ferien:false, we:false};
+
+function loadState() {
+  try {
+    const d = localStorage.getItem('pt_v6');
+    if (d) return JSON.parse(d);
+  } catch(e) {}
+  return {
+    praktika: [
+      { id:'p1', name:'Grundschule', ort:'Grundschule Celle', typ:'grundschule',
+        start:'2026-08-13', end:'2027-02-08', targetH:480, targetW:20,
+        color:'#1a73e8', mobi:true, ferien:false, we:false },
+      { id:'p2', name:'Jugendzentrum', ort:'Jugendzentrum Celle', typ:'ausserhalb',
+        start:'2027-03-01', end:'2027-05-07', targetH:248, targetW:9,
+        color:'#1e8e3e', mobi:true, ferien:true, we:false },
+      { id:'p3', name:'Kindergarten', ort:'Kindergarten Celle', typ:'kindergarten',
+        start:'2027-05-10', end:'2027-07-11', targetH:248, targetW:9,
+        color:'#e37400', mobi:true, ferien:true, we:false }
+    ],
+    stunden: [],
+    dok: {},
+    reflex: {},
+    settings: { name:'', volljahrig:true, schultage:2, dark:false }
+  };
+}
+function saveState() { localStorage.setItem('pt_v6', JSON.stringify(S)); }
+
+// ════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════
+function goTo(sc) {
+  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(x=>x.classList.remove('active'));
+  document.getElementById('sc-'+sc).classList.add('active');
+  document.getElementById('n-'+sc).classList.add('active');
+  curScreen = sc;
+  document.getElementById('fab').className = 'fab' + (['std','kal'].includes(sc) ? ' v' : '');
+  if(sc==='dash') renderDash();
+  if(sc==='kal')  renderKal();
+  if(sc==='std')  renderStd();
+  if(sc==='dok')  renderDok();
+  if(sc==='set')  renderSet();
+}
+
+function selectPk(i) { curPk = i; renderStd(); }
+
+// ════════════════════════════════════════════
+//  HELPERS
+// ════════════════════════════════════════════
+function pkH(id) {
+  return S.stunden.filter(e=>e.pkId===id&&(e.typ==='normal'||e.typ==='ferien')).reduce((s,e)=>s+e.h,0);
+}
+function totH() { return S.praktika.reduce((s,p)=>s+pkH(p.id),0); }
+function roundQ(h) { return Math.ceil(h*4)/4; }
+function fmtH(h) {
+  const r=roundQ(h),hrs=Math.floor(r),m=Math.round((r-hrs)*60);
+  return m===0 ? hrs+'h' : hrs+'h '+m+'min';
+}
+function fmtD(s) {
+  if(!s) return '–';
+  const d=new Date(s); return d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'});
+}
+function fmtDL(s) {
+  const d=new Date(s); return d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+}
+function parseLD(s) {
+  const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d);
+}
+function localKey(d) {
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function countWorkDays(pk) {
+  if(!pk.start||!pk.end) return 0;
+  let n=0, d=parseLD(pk.start);
+  const end=parseLD(pk.end);
+  while(d<=end) {
+    const dow=d.getDay(), key=localKey(d);
+    const isWe=dow===0||dow===6, isFer=isFerienDay(key), isMobi=dow>=1&&dow<=3;
+    if(isWe&&!pk.we)                       {d.setDate(d.getDate()+1);continue;}
+    if(isFer&&!pk.ferien)                  {d.setDate(d.getDate()+1);continue;}
+    if(!isFer&&!isWe&&pk.mobi&&!isMobi)   {d.setDate(d.getDate()+1);continue;}
+    n++; d.setDate(d.getDate()+1);
+  }
+  return n;
+}
+function pkWeeks(pk) {
+  const n=countWorkDays(pk), dpw=pk.mobi?3:(pk.we?7:5);
+  return Math.round(n/dpw);
+}
+function pkExpectedH(pk) {
+  const n=countWorkDays(pk);
+  const hpd=S.settings.volljahrig?8:6.5;
+  return Math.round(n*hpd);
+}
+function pkStatus(pk) {
+  const t=new Date().toISOString().slice(0,10);
+  if(t<pk.start) return 'geplant';
+  if(t>pk.end)   return 'fertig';
+  return 'aktiv';
+}
+function thisWeekKeys() {
+  const t=new Date(),mon=new Date(t);
+  mon.setDate(t.getDate()-(t.getDay()===0?6:t.getDay()-1));
+  mon.setHours(0,0,0,0);
+  return Array.from({length:7},(_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return d.toISOString().slice(0,10);});
+}
+function weekMax() {
+  const v=S.settings.volljahrig, sd=S.settings.schultage||2;
+  if(v) return 40;
+  return sd===1?32:27;
+}
+
+// Compute expected hours based on pk settings + ferien
+
+
+// ════════════════════════════════════════════
+//  DASHBOARD
+// ════════════════════════════════════════════
+function renderDash() {
+  const h=new Date().getHours();
+  document.getElementById('dash-greet').textContent=h<12?'Guten Morgen 👋':h<18?'Guten Tag 👋':'Guten Abend 👋';
+  document.getElementById('dash-date').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  const tot=totH(), pct=Math.min(tot/960,1);
+  document.getElementById('ring-h').textContent=Math.round(tot);
+  document.getElementById('ring-p').textContent=Math.round(pct*100)+'%';
+  document.getElementById('ring-main').style.strokeDashoffset=427.3*(1-pct);
+
+  const allW=S.praktika.reduce((s,p)=>s+pkWeeks(p),0);
+  document.getElementById('sw').textContent=allW;
+  document.getElementById('sr').textContent=Math.max(0,Math.round(960-tot));
+  const elapsed=Math.max(1,(Date.now()-new Date('2026-08-13'))/(7*24*3600*1000));
+  const avg=tot>0?tot/elapsed:24;
+  const fd=new Date(); fd.setDate(fd.getDate()+((960-tot)/Math.max(1,avg))*7);
+  document.getElementById('sf').textContent=tot>=960?'✅':fd.toLocaleDateString('de-DE',{month:'short',day:'numeric'});
+
+  // Warnings
+  renderWarnings();
+
+  // PK list
+  document.getElementById('pk-list').innerHTML=S.praktika.map((pk,i)=>{
+    const h=pkH(pk.id), exp=pkExpectedH(pk);
+    const pct=Math.min(h/Math.max(1,pk.targetH),1);
+    const st=pkStatus(pk);
+    const stL={'aktiv':'Aktiv','geplant':'Geplant','fertig':'Fertig'}[st];
+    const stC={'aktiv':'pill-ok','geplant':'pill-plan','fertig':'pill-done'}[st];
+    const w=pkWeeks(pk);
+    const warns=getPkWarnings(pk);
+    return `<div class="pkc" onclick="openEditPk('${pk.id}')">
+      <div style="position:absolute;left:0;top:0;bottom:0;width:3px;background:${pk.color};border-radius:var(--r16) 0 0 var(--r16)"></div>
+      <div class="pkc-top" style="padding-left:6px">
+        <div class="pkc-left">
+          <div class="pkc-name">${pk.name}</div>
+          <div class="pkc-meta">${fmtD(pk.start)} – ${fmtD(pk.end)} · ${w} Wo.</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px">
+            ${pk.mobi?'<span style="font-size:10px;background:var(--surf2);color:var(--tx2);padding:2px 7px;border-radius:var(--rpill);font-weight:500">Mo–Mi</span>':''}
+            ${pk.ferien?'<span style="font-size:10px;background:var(--surf2);color:var(--tx2);padding:2px 7px;border-radius:var(--rpill);font-weight:500">+Ferien</span>':''}
+            ${pk.we?'<span style="font-size:10px;background:var(--surf2);color:var(--tx2);padding:2px 7px;border-radius:var(--rpill);font-weight:500">+WE</span>':''}
+          </div>
+        </div>
+        <div class="pkc-right">
+          <span class="pill ${stC}">${stL}</span>
+          ${warns.map(w=>`<span class="pill ${w.cls}">${w.label}</span>`).join('')}
+        </div>
+      </div>
+      <div style="margin-top:10px;padding-left:6px">
+        <div class="prog-lbl"><span>${fmtH(h)} / ${fmtH(pk.targetH)}</span><span>${Math.round(pct*100)}%</span></div>
+        <div class="prog-track"><div class="prog-fill" style="width:${pct*100}%;background:${pk.color}"></div></div>
+        <div style="font-size:11px;color:var(--tx3);margin-top:4px">Erwartet: ~${fmtH(exp)} · Tippe zum Bearbeiten ✎</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  renderRegelcheck();
+  renderFristen();
+}
+
+function getPkWarnings(pk) {
+  const warns = [];
+  const w = pkWeeks(pk);
+  const h = pkH(pk.id);
+  if(w < 9)   warns.push({cls:'pill-err', label:'< 9 Wo.'});
+  if(w > 20)  warns.push({cls:'pill-err', label:'> 20 Wo.'});
+  if(pk.targetH < 140) warns.push({cls:'pill-warn', label:'< 140h Ziel'});
+  if(pk.targetH > 500) warns.push({cls:'pill-err', label:'> 500h Ziel'});
+  if(h > 500) warns.push({cls:'pill-err', label:'> 500h eingetr.'});
+  return warns;
+}
+
+function renderWarnings() {
+  const div = document.getElementById('dash-warnings');
+  const warns = [];
+  const n = S.praktika.length;
+  if(n < 3) warns.push({err:true, msg:`Nur ${n} Praktika geplant – mind. 3 benötigt!`});
+  if(n > 6) warns.push({err:true, msg:`${n} Praktika – maximal 6 erlaubt!`});
+  const kigas = S.praktika.filter(p=>p.typ==='kindergarten').length;
+  if(kigas > 1) warns.push({err:true, msg:`${kigas}× Kindergarten – maximal 1 erlaubt!`});
+  const hasAus = S.praktika.some(p=>p.typ==='ausserhalb');
+  if(!hasAus && n>0) warns.push({err:false, msg:'Kein "Außerhalb"-Praktikum geplant – mind. 1 benötigt.'});
+  S.praktika.forEach(pk=>{
+    const w=pkWeeks(pk);
+    if(w<9) warns.push({err:true, msg:`${pk.name}: nur ${w} Wochen – mind. 9 benötigt!`});
+    if(w>20) warns.push({err:true, msg:`${pk.name}: ${w} Wochen – max. 20 erlaubt!`});
+    if(pkH(pk.id)>500) warns.push({err:true, msg:`${pk.name}: über 500h eingetragen!`});
+    if(pk.targetH>500) warns.push({err:true, msg:`${pk.name}: Ziel über 500h – max. 500h erlaubt!`});
+    if(pk.targetH<140) warns.push({err:false, msg:`${pk.name}: Ziel unter 140h – mind. 140h benötigt.`});
+  });
+  div.innerHTML = warns.map(w=>
+    `<div class="warn-banner${w.err?' err':''}">
+      <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      ${w.msg}
+    </div>`
+  ).join('');
+}
+
+function renderRegelcheck() {
+  const checks = [
+    {ok:totH()>=960, warn:totH()>800&&totH()<960, tx:`Gesamt 960h: ${Math.round(totH())}h erreicht`},
+    {ok:S.praktika.length>=3&&S.praktika.length<=6, tx:`3–6 Praktika: ${S.praktika.length} geplant`},
+    {ok:S.praktika.every(p=>pkWeeks(p)>=9), tx:'Jedes Praktikum mind. 9 Wochen'},
+    {ok:S.praktika.every(p=>pkWeeks(p)<=20&&pkH(p.id)<=500), tx:'Kein Praktikum über 20 Wo./500h'},
+    {ok:S.praktika.every(p=>p.targetH>=140), tx:'Jedes Praktikum mind. 140h Ziel'},
+    {ok:S.praktika.some(p=>p.typ==='ausserhalb'), tx:'1× außerhalb Kiga/Schule/Pflege'},
+    {ok:S.praktika.filter(p=>p.typ==='kindergarten').length<=1, tx:'Max. 1× Kindergarten'},
+  ];
+  const ico = {
+    ok:`<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`,
+    warn:`<svg viewBox="0 0 24 24"><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r="0.5" fill="currentColor"/></svg>`,
+    err:`<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
+  };
+  document.getElementById('regel-list').innerHTML=checks.map(c=>{
+    const s=c.ok?(c.warn?'warn':'ok'):'err';
+    return `<div class="rkrow"><div class="rk-dot dot-${s}">${ico[s]}</div><span>${c.tx}</span></div>`;
+  }).join('');
+}
+
+function renderFristen() {
+  const today=new Date(); today.setHours(0,0,0,0);
+  const items=[];
+  S.praktika.forEach(pk=>{
+    const tn=new Date(pk.start); tn.setDate(tn.getDate()+28);
+    const d=Math.round((tn-today)/86400000);
+    if(d>-30) items.push({ico:'📋',t:`Tätigkeitsnachweis – ${pk.name}`,s:'4 Wochen nach Start',days:d,datum:fmtD(tn.toISOString().slice(0,10))});
+  });
+  const refs=[
+    {date:'2026-12-01',ico:'✍️',t:'1. Reflexion',s:'Zwischen Herbst- und Weihnachtsferien'},
+    {date:'2027-04-01',ico:'📝',t:'2. Reflexion (Klassenarbeit!)',s:'Ca. Osterferien – Note zählt!'}
+  ];
+  refs.forEach(r=>{
+    const d=Math.round((new Date(r.date)-today)/86400000);
+    if(d>-30) items.push({...r,days:d,datum:fmtD(r.date)});
+  });
+  items.sort((a,b)=>a.days-b.days);
+  document.getElementById('frist-list').innerHTML=items.slice(0,5).map(f=>{
+    const cls=f.days<0?'fb-u':f.days<7?'fb-u':f.days<21?'fb-s':'fb-o';
+    const txt=f.days<0?`${Math.abs(f.days)}d überfällig`:f.days===0?'Heute!':f.days+'d';
+    return `<div class="frrow"><div class="fr-ico">${f.ico}</div><div class="fr-body"><div class="fr-t">${f.t}</div><div class="fr-s">${f.s}</div></div><span class="fr-badge ${cls}">${txt}</span></div>`;
+  }).join('')||'<div style="font-size:13px;color:var(--tx2);padding:8px 0">Keine anstehenden Fristen 🎉</div>';
+}
+
+// ════════════════════════════════════════════
+//  KALENDER
+// ════════════════════════════════════════════
+function renderKal() {
+  const n=new Date(); if(!calY){calY=n.getFullYear();calM=n.getMonth();}
+  renderCalGrid(); renderWbar();
+}
+function calMove(d){calM+=d;if(calM<0){calM=11;calY--;}if(calM>11){calM=0;calY++;}renderCalGrid();}
+function showKalTab(t) {
+  document.getElementById('kal-cal').style.display=t==='cal'?'block':'none';
+  document.getElementById('kal-tips').style.display=t==='tips'?'block':'none';
+  document.getElementById('kal-tab-cal').style.color=t==='cal'?'var(--pri)':'var(--tx2)';
+  document.getElementById('kal-tab-tips').style.color=t==='tips'?'var(--pri)':'var(--tx2)';
+  if(t==='tips') renderTips();
+}
+
+function renderCalGrid() {
+  const MN=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+  document.getElementById('cal-lbl').textContent=MN[calM]+' '+calY;
+  const first=new Date(calY,calM,1), last=new Date(calY,calM+1,0);
+  let dow=first.getDay(); if(dow===0)dow=7;
+  const todayKey=new Date().toISOString().slice(0,10);
+  const g=document.getElementById('cal-grid'); g.innerHTML='';
+
+  const mkDay=(date,other)=>{
+    const key=date.toISOString().slice(0,10);
+    const el=document.createElement('div'); el.className='cd';
+    el.textContent=date.getDate();
+    const isWe=date.getDay()===0||date.getDay()===6;
+    if(other) el.classList.add('other');
+    else if(key===todayKey) el.classList.add('today');
+    else if(isWe) el.classList.add('we');
+    else if(isFerienDay(key)) el.classList.add('ferien');
+    else if(key===SCHULSTART) el.classList.add('schulstart');
+    else if(key===SCHULENDE) el.classList.add('schulende');
+
+    S.praktika.forEach(pk=>{
+      if(key>=pk.start&&key<=pk.end) {
+        const dow=date.getDay();
+        const isWe=dow===0||dow===6;
+        const isFer=isFerienDay(key);
+        const isMobiDay=dow>=1&&dow<=3;
+        // Respect toggles: don't color days this pk wouldn't work
+        if(isWe && !pk.we) return;
+        if(isFer && !pk.ferien) return;
+        if(!isFer && !isWe && pk.mobi && !isMobiDay) return;
+        el.style.background=hexToRgba(pk.color,0.2);
+        el.style.color=pk.color;
+        if(!el.classList.contains('today')) el.style.fontWeight='500';
+      }
+    });
+
+    if(S.stunden.some(e=>e.datum===key&&e.h>0)){
+      const dot=document.createElement('div'); dot.className='hdot'; el.appendChild(dot);
+    }
+    el.onclick=()=>showDayDetail(key);
+    return el;
+  };
+  for(let i=1;i<dow;i++){const d=new Date(calY,calM,1-(dow-i));g.appendChild(mkDay(d,true));}
+  for(let d=1;d<=last.getDate();d++) g.appendChild(mkDay(new Date(calY,calM,d),false));
+  const tot=g.children.length,fill=tot%7===0?0:7-(tot%7);
+  for(let i=1;i<=fill;i++) g.appendChild(mkDay(new Date(calY,calM+1,i),true));
+
+  // Legend
+  const leg=document.getElementById('cal-leg');
+  const legItems=[
+    {color:'#1a73e8',label:'Heute'},
+    {color:'#e37400',label:'Schulferien'},
+    {color:'#1e8e3e',label:'Schulstart/Ende'},
+    ...S.praktika.map(pk=>({color:pk.color,label:pk.name}))
+  ];
+  leg.innerHTML=legItems.map(l=>`<div class="cl-item"><div class="cl-dot" style="background:${l.color}"></div>${l.label}</div>`).join('');
+}
+
+function hexToRgba(hex,a){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+function showDayDetail(key) {
+  const card=document.getElementById('day-card');
+  const entries=S.stunden.filter(e=>e.datum===key);
+  const ferienName=getFerienName(key);
+  const isSchulstart=key===SCHULSTART, isSchulende=key===SCHULENDE;
+  document.getElementById('day-title').textContent=fmtDL(key);
+  let html='';
+  if(isSchulstart) html+=`<div style="background:var(--p2b,#e6f4ea);color:var(--p2t,#137333);border-radius:var(--r8);padding:8px 12px;font-size:13px;font-weight:500;margin-bottom:8px">🏫 Schulstart 2026/27</div>`;
+  if(isSchulende) html+=`<div style="background:var(--p2b,#e6f4ea);color:var(--p2t,#137333);border-radius:var(--r8);padding:8px 12px;font-size:13px;font-weight:500;margin-bottom:8px">🏁 Schuljahresende</div>`;
+  if(ferienName) html+=`<div style="background:#fff3e0;color:#e65100;border-radius:var(--r8);padding:8px 12px;font-size:13px;font-weight:500;margin-bottom:8px">🏖 ${ferienName}</div>`;
+  const pkOnDay=S.praktika.filter(pk=>key>=pk.start&&key<=pk.end);
+  if(pkOnDay.length) html+=pkOnDay.map(pk=>`<div style="font-size:12px;color:${pk.color};font-weight:500;margin-bottom:4px">● ${pk.name}</div>`).join('');
+  if(!entries.length) {
+    html+=`<div style="font-size:13px;color:var(--tx2);margin-top:6px">Keine Stunden eingetragen. <button style="background:none;border:none;color:var(--pri);font-family:inherit;font-size:13px;cursor:pointer;font-weight:500" onclick="presetDate('${key}');openSheet('sh-stunden')">+ Eintragen</button></div>`;
+  } else {
+    html+=entries.map(e=>{
+      const pk=S.praktika.find(p=>p.id===e.pkId);
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--out2)">
+        <div><div style="font-size:13px;font-weight:500">${pk?pk.name:'?'}</div><div style="font-size:11px;color:var(--tx2)">${e.von&&e.bis?e.von+' – '+e.bis:''}</div></div>
+        <span style="font-family:'Google Sans',sans-serif;font-weight:500">${e.typ==='krank'?'Krank (A)':e.typ==='frei'?'Frei':fmtH(e.h)}</span>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('day-body').innerHTML=html;
+  card.style.display='block';
+  card.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function renderWbar() {
+  const keys=thisWeekKeys(), lbl=['Mo','Di','Mi','Do','Fr','Sa','So'];
+  const tods=new Date().toISOString().slice(0,10);
+  const tots=keys.map(k=>S.stunden.filter(e=>e.datum===k&&(e.typ==='normal'||e.typ==='ferien')).reduce((s,e)=>s+e.h,0));
+  const mx=Math.max(...tots,4);
+  document.getElementById('wbar').innerHTML=keys.map((k,i)=>{
+    const isT=k===tods, pct=tots[i]/mx*100;
+    const isFer=isFerienDay(k);
+    const bgColor=isT?'var(--pri)':isFer?'var(--ter)':'var(--out2)';
+    return `<div class="wd">
+      <div class="wd-l" style="${isT?'color:var(--pri)':''}">${lbl[i]}</div>
+      <div class="wd-t"><div class="wd-f" style="height:${pct}%;background:${tots[i]>0?bgColor:''}"></div></div>
+      <div class="wd-h">${tots[i]>0?fmtH(tots[i]):''}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('wbar-tot').textContent=fmtH(tots.reduce((s,h)=>s+h,0));
+}
+
+function renderTips() {
+  const tips=[
+    {t:'Plane Ferien als Booster', s:'In Schulferien darfst du als Volljährige/r bis zu 60h/Woche arbeiten. Nutze Oster- und Pfingstferien bei P2 und P3 um schnell Stunden zu sammeln.'},
+    {t:'Mo–Mi Strategie', s:'In der Schulzeit arbeitest du nur Mo–Mi im Praktikum. Das sind maximal 3 Arbeitstage – plane dies bei der Laufzeit ein und aktiviere den Mo–Mi Toggle pro Praktikum.'},
+    {t:'Puffer einplanen', s:'Plane mind. 2-3 Wochen Puffer am Ende des Schuljahrs. Krankheitstage, unvorhergesehene Schultage oder Feiertage können Wochen kosten.'},
+    {t:'Tätigkeitsnachweis nicht vergessen!', s:'Spätestens 4 Wochen nach Beginn jedes Praktikums muss der Tätigkeitsnachweis beim Klassenlehrer vorliegen. Trag es direkt in der Dokumenten-Seite ab.'},
+    {t:'Stunden täglich eintragen', s:'Trag deine Stunden direkt nach dem Praktikumstag ein – so verlierst du nie den Überblick und kannst die App als Backup für deinen Stundennachweis nutzen.'},
+    {t:'Reflexionen rechtzeitig schreiben', s:'Die 1. Reflexion muss zwischen Herbst- und Weihnachtsferien abgegeben werden. Die 2. Reflexion zählt als Klassenarbeit – nicht auf die letzte Minute warten!'},
+    {t:'Außerhalb-Pflicht beachten', s:'Mindestens ein Praktikum muss außerhalb von Kindergarten, Schule und Pflege sein – z.B. im Jugendzentrum, Jugendamt oder Kinderheim.'},
+    {t:'Viertelstunden-Rundung', s:'Laut Schulvorschrift werden alle Stunden auf volle Viertelstunden aufgerundet. PraktiTrack macht das automatisch für dich.'},
+  ];
+  document.getElementById('tips-content').innerHTML=tips.map((t,i)=>`
+    <div class="tip-card">
+      <div class="tip-row">
+        <div class="tip-num">${i+1}</div>
+        <div class="tip-body"><div class="tip-t">${t.t}</div><div class="tip-s">${t.s}</div></div>
+      </div>
+    </div>`
+  ).join('');
+}
+
+// ════════════════════════════════════════════
+//  STUNDEN SCREEN
+// ════════════════════════════════════════════
+function renderStd() {
+  const pk=S.praktika[curPk];
+  if(!pk){document.getElementById('eintrag-list').innerHTML='<div class="empty"><div class="empty-t">Kein Praktikum</div></div>';return;}
+  document.getElementById('std-sub').textContent=pk.name+' · '+fmtD(pk.start)+' – '+fmtD(pk.end);
+
+  // Tabs
+  document.getElementById('pk-tabs').innerHTML=S.praktika.map((p,i)=>
+    `<button class="pkt${i===curPk?' a':''}" style="${i===curPk?'border-color:'+p.color+';color:'+p.color:''}" onclick="selectPk(${i})">${p.name}</button>`
+  ).join('');
+
+  // Limit
+  const wkeys=thisWeekKeys();
+  const wh=wkeys.reduce((s,k)=>s+S.stunden.filter(e=>e.datum===k&&e.pkId===pk.id&&(e.typ==='normal'||e.typ==='ferien')).reduce((s2,e)=>s2+e.h,0),0);
+  const mx=weekMax();
+  document.getElementById('lim-ist').textContent=Math.round(wh*4)/4;
+  document.getElementById('lim-max').textContent=mx;
+  document.getElementById('lim-type').textContent=`Diese Woche · ${S.settings.volljahrig?'volljährig':'minderjährig'}`;
+  document.getElementById('lim-ico').textContent=wh>mx?'⚠️':wh>=mx*.8?'🟡':'✅';
+  const bar=document.getElementById('lim-bar');
+  bar.style.width=Math.min(wh/mx*100,100)+'%';
+  bar.style.background=wh>mx?'var(--err)':pk.color;
+
+  // Entries
+  const entries=S.stunden.filter(e=>e.pkId===pk.id).sort((a,b)=>b.datum.localeCompare(a.datum));
+  const tot=pkH(pk.id);
+  document.getElementById('pk-tot-lbl').textContent=fmtH(tot)+' gesamt';
+  const DN=['So','Mo','Di','Mi','Do','Fr','Sa'], MN=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+  document.getElementById('eintrag-list').innerHTML=entries.length?entries.map(e=>{
+    const d=new Date(e.datum);
+    return `<div class="erow">
+      <div class="er-d"><div class="er-day">${d.getDate()}</div><div class="er-wd">${DN[d.getDay()]} ${MN[d.getMonth()]}</div></div>
+      <div class="er-body">
+        <div class="er-h">${e.typ==='krank'?'Krank (A)':e.typ==='frei'?'Nicht gearbeitet':fmtH(e.h)}</div>
+        <div class="er-info">${e.von&&e.bis?e.von+' – '+e.bis+(e.pause?' · '+e.pause+'min Pause':''):''}${e.note?' · '+e.note:''}</div>
+      </div>
+      ${e.typ==='krank'?'<span class="er-tag tag-k">A</span>':e.typ==='frei'?'<span class="er-tag tag-f">–</span>':''}
+      <button class="er-del" onclick="delEntry('${e.id}')">×</button>
+    </div>`;
+  }).join(''):'<div class="empty"><div class="empty-ico">📋</div><div class="empty-t">Noch keine Einträge</div><div class="empty-s">Tippe auf + um Stunden einzutragen</div></div>';
+
+  [0,1,2,3].forEach(i=>{
+    document.getElementById('rs-'+i).style.display=S.reflex[pk.id+'_'+i]?'inline':'none';
+  });
+}
+
+function delEntry(id) {
+  S.stunden=S.stunden.filter(e=>e.id!==id); saveState(); renderStd(); snack('Eintrag gelöscht');
+}
+
+// ════════════════════════════════════════════
+//  DOKUMENTE
+// ════════════════════════════════════════════
+const DOKS=[
+  {id:'impfung',name:'Hepatitis-Impfung',hint:'Nachweis liegt vor',frist:'vor Start',u:false},
+  {id:'infektionsschutz',name:'Infektionsschutz-Belehrung',hint:'Belehrung erhalten',frist:'vor Start',u:false},
+  {id:'infoblatt',name:'Informationsblatt übergeben',hint:'An Betrieb ausgehändigt',frist:'1. Tag',u:false},
+  {id:'empfang',name:'Empfangsbestätigung',hint:'Unterschrieben vom Betrieb zurück',frist:'1. Woche',u:true},
+  {id:'vertrag',name:'Praktikantenvertrag',hint:'Von allen Parteien unterschrieben',frist:'1. Tag',u:false},
+  {id:'taetig',name:'Tätigkeitsnachweis',hint:'4 Wochen nach Start beim Klassenlehrer!',frist:'Woche 4',u:true},
+  {id:'beschein',name:'Praktikumsbescheinigung',hint:'Nach Abschluss vom Betrieb',frist:'nach Ende',u:false}
+];
+
+function renderDok() {
+  document.getElementById('dok-content').innerHTML=S.praktika.map(pk=>{
+    const done=DOKS.filter(d=>S.dok[pk.id]?.[d.id]).length;
+    return `<div class="dok-ph">
+      <div style="width:10px;height:10px;border-radius:50%;background:${pk.color}"></div>
+      <div class="dok-pn">${pk.name}</div>
+      <span style="font-size:12px;color:var(--tx2);margin-left:auto">${done}/${DOKS.length}</span>
+    </div>
+    ${DOKS.map(d=>{
+      const ck=S.dok[pk.id]?.[d.id]||false;
+      return `<div class="dok-r" onclick="togDok('${pk.id}','${d.id}')">
+        <div class="dok-circle${ck?' ck':''}"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="dok-tx"><div class="dok-tn">${d.name}</div><div class="dok-ts">${d.hint}</div></div>
+        <span class="dok-fb ${d.u?'dfb-u':'dfb-n'}">${d.frist}</span>
+      </div>`;
+    }).join('')}
+    <div class="dok-div"></div>`;
+  }).join('');
+}
+function togDok(pkId,id){
+  if(!S.dok[pkId])S.dok[pkId]={};
+  S.dok[pkId][id]=!S.dok[pkId][id];
+  saveState();renderDok();snack(S.dok[pkId][id]?'✓ Erledigt!':'Abgehakt');
+}
+
+// ════════════════════════════════════════════
+//  EINSTELLUNGEN
+// ════════════════════════════════════════════
+function renderSet(){
+  document.getElementById('set-name').textContent=S.settings.name||'Nicht gesetzt';
+  document.getElementById('set-std').textContent=(S.settings.schultage||2)+' Tage';
+  document.getElementById('tog-vj').className='tog'+(S.settings.volljahrig?' on':'');
+  document.getElementById('tog-dark').className='tog'+(S.settings.dark?' on':'');
+}
+function togKey(k){S.settings[k]=!S.settings[k];saveState();renderSet();snack(k==='volljahrig'?(S.settings.volljahrig?'Volljährig':'Minderjährig'):'Gespeichert');}
+function togDark(){
+  S.settings.dark=!S.settings.dark;saveState();
+  document.documentElement.setAttribute('data-theme',S.settings.dark?'dark':'light');
+  document.getElementById('tog-dark').className='tog'+(S.settings.dark?' on':'');
+  snack(S.settings.dark?'Dark Mode aktiviert 🌙':'Light Mode aktiviert ☀️');
+}
+function editName(){const v=prompt('Dein Name:',S.settings.name||'');if(v!==null){S.settings.name=v;saveState();renderSet();snack('Gespeichert ✓');}}
+function editSchultage(){const v=prompt('Schultage pro Woche (1–3):',S.settings.schultage||2);const n=parseInt(v);if(n>=1&&n<=3){S.settings.schultage=n;saveState();renderSet();snack('Gespeichert ✓');}}
+function exportData(){const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='praktitrack.json';a.click();snack('Export gespeichert');}
+function clearStunden(){if(!confirm('Alle Stunden löschen?'))return;S.stunden=[];saveState();snack('Stunden gelöscht');if(curScreen==='std')renderStd();}
+
+// ════════════════════════════════════════════
+//  PRAKTIKUM ADD / EDIT
+// ════════════════════════════════════════════
+function buildColorPicker(containerId,selectedColor){
+  document.getElementById(containerId).innerHTML=COLORS.map(c=>
+    `<div class="cp${c===selectedColor?' sel':''}" style="background:${c}" onclick="pickColor('${containerId}','${c}')"></div>`
+  ).join('');
+}
+function pickColor(cid,c){
+  document.querySelectorAll('#'+cid+' .cp').forEach(el=>el.classList.toggle('sel',el.style.background===c||el.style.backgroundColor===hexToRgb(c)));
+  document.querySelectorAll('#'+cid+' .cp').forEach(el=>{
+    const elc=el.style.backgroundColor;
+    el.classList.toggle('sel',rgbToHex(elc)===c);
+  });
+}
+function rgbToHex(rgb){
+  const m=rgb.match(/\d+/g);if(!m)return rgb;
+  return '#'+m.slice(0,3).map(x=>parseInt(x).toString(16).padStart(2,'0')).join('');
+}
+function hexToRgb(hex){
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+function getSelectedColor(cid){
+  const sel=document.querySelector('#'+cid+' .cp.sel');
+  if(sel) return rgbToHex(sel.style.backgroundColor)||sel.style.background;
+  return COLORS[0];
+}
+function togNpk(k){npkToggles[k]=!npkToggles[k];document.getElementById('npk-tog-'+k).className='tog'+(npkToggles[k]?' on':'');}
+function togEpk(k){epkToggles[k]=!epkToggles[k];document.getElementById('epk-tog-'+k).className='tog'+(epkToggles[k]?' on':'');}
+
+function openEditPk(id){
+  editPkId=id;
+  const pk=S.praktika.find(p=>p.id===id);
+  if(!pk)return;
+  document.getElementById('edit-pk-title').textContent=pk.name+' bearbeiten';
+  document.getElementById('epk-name').value=pk.name;
+  document.getElementById('epk-typ').value=pk.typ;
+  document.getElementById('epk-ort').value=pk.ort||'';
+  document.getElementById('epk-start').value=pk.start;
+  document.getElementById('epk-end').value=pk.end;
+  document.getElementById('epk-h').value=pk.targetH;
+  buildColorPicker('epk-colors',pk.color);
+  epkToggles={mobi:pk.mobi||false,ferien:pk.ferien||false,we:pk.we||false};
+  ['mobi','ferien','we'].forEach(k=>{
+    document.getElementById('epk-tog-'+k).className='tog'+(epkToggles[k]?' on':'');
+  });
+  openSheet('sh-edit-pk');
+}
+
+function saveEditPk(){
+  const pk=S.praktika.find(p=>p.id===editPkId);
+  if(!pk)return;
+  pk.name=document.getElementById('epk-name').value.trim()||pk.name;
+  pk.typ=document.getElementById('epk-typ').value;
+  pk.ort=document.getElementById('epk-ort').value;
+  pk.start=document.getElementById('epk-start').value;
+  pk.end=document.getElementById('epk-end').value;
+  pk.targetH=parseInt(document.getElementById('epk-h').value)||pk.targetH;
+  pk.color=getSelectedColor('epk-colors');
+  pk.mobi=epkToggles.mobi; pk.ferien=epkToggles.ferien; pk.we=epkToggles.we;
+  saveState(); closeSheet('sh-edit-pk'); renderDash(); snack('Praktikum gespeichert ✓');
+}
+
+function deletePk(){
+  if(!confirm('Praktikum wirklich löschen? Alle Stunden dieses Praktikums gehen verloren.'))return;
+  S.praktika=S.praktika.filter(p=>p.id!==editPkId);
+  S.stunden=S.stunden.filter(e=>e.pkId!==editPkId);
+  if(curPk>=S.praktika.length) curPk=Math.max(0,S.praktika.length-1);
+  saveState(); closeSheet('sh-edit-pk'); renderDash(); snack('Praktikum gelöscht');
+}
+
+function saveNewPk(){
+  const name=document.getElementById('npk-name').value.trim();
+  if(!name){snack('Name eingeben');return;}
+  if(S.praktika.length>=6){snack('Maximal 6 Praktika!');return;}
+  const newPk={
+    id:'pk'+Date.now(),
+    name, typ:document.getElementById('npk-typ').value,
+    ort:document.getElementById('npk-ort').value,
+    start:document.getElementById('npk-start').value||'2026-08-13',
+    end:document.getElementById('npk-end').value||'2026-12-31',
+    targetH:parseInt(document.getElementById('npk-h').value)||200,
+    color:getSelectedColor('npk-colors'),
+    mobi:npkToggles.mobi, ferien:npkToggles.ferien, we:npkToggles.we
+  };
+  S.praktika.push(newPk);
+  saveState(); closeSheet('sh-add-pk'); renderDash(); snack('Praktikum angelegt ✓');
+}
+
+// ════════════════════════════════════════════
+//  STUNDEN SHEET
+// ════════════════════════════════════════════
+function recalc(){
+  const v=document.getElementById('si-von').value,b=document.getElementById('si-bis').value;
+  const p=parseInt(document.getElementById('si-pause').value)||0;
+  if(!v||!b){document.getElementById('si-calc').textContent='–';return;}
+  const[vh,vm]=v.split(':').map(Number),[bh,bm]=b.split(':').map(Number);
+  const m=(bh*60+bm)-(vh*60+vm)-p;
+  document.getElementById('si-calc').textContent=m>0?fmtH(roundQ(m/60)):'–';
+}
+function siTypChange(){
+  const t=document.getElementById('si-typ').value;
+  document.getElementById('si-time-wrap').style.display=(t==='krank'||t==='frei')?'none':'block';
+}
+function siPkChange(){}
+function presetDate(d){document.getElementById('si-dat').value=d;}
+
+function saveStunden(){
+  const pkIdx=parseInt(document.getElementById('si-pk').value);
+  const pk=S.praktika[pkIdx]; if(!pk){snack('Kein Praktikum gewählt');return;}
+  const datum=document.getElementById('si-dat').value; if(!datum){snack('Datum wählen');return;}
+  const typ=document.getElementById('si-typ').value;
+  const von=document.getElementById('si-von').value,bis=document.getElementById('si-bis').value;
+  const pause=parseInt(document.getElementById('si-pause').value)||0;
+  const note=document.getElementById('si-note').value;
+  let h=0;
+  if(typ==='normal'||typ==='ferien'){
+    if(!von||!bis){snack('Zeit eingeben');return;}
+    const[vh,vm]=von.split(':').map(Number),[bh,bm]=bis.split(':').map(Number);
+    h=roundQ(Math.max(0,((bh*60+bm)-(vh*60+vm)-pause)/60));
+  }
+  S.stunden.push({id:Date.now()+'',pkId:pk.id,datum,von,bis,pause,h,note,typ});
+  saveState(); closeSheet('sh-stunden');
+  snack(typ==='krank'?'Krankheitstag eingetragen':typ==='frei'?'Freier Tag eingetragen':`${fmtH(h)} gespeichert ✓`);
+  if(curScreen==='std') renderStd();
+  if(curScreen==='dash') renderDash();
+  if(curScreen==='kal') renderKal();
+}
+
+// ════════════════════════════════════════════
+//  REFLEXION
+// ════════════════════════════════════════════
+const RMETA=[
+  {title:'Bedeutung für mich',prompt:'Welche Bedeutung hatte die Tätigkeit für mich persönlich? Was habe ich gelernt, was hat mich überrascht oder bewegt?'},
+  {title:'Bedeutung für andere',prompt:'Welche Bedeutung hatte die Tätigkeit für die Personen, mit denen sie ausgeübt wurde? Wie haben die Kinder oder Betreuten reagiert?'},
+  {title:'Gesellschaftliche Bedeutung',prompt:'Welche gesellschaftliche Bedeutung hat sozialpädagogische Arbeit? Warum ist sie für die Gesellschaft wichtig?'},
+  {title:'Freie Notiz',prompt:'Schreib alles auf, was du festhalten möchtest – Beobachtungen, Ideen, Fragen.'}
+];
+function openReflex(i){
+  curReflex=i;
+  const pk=S.praktika[curPk]; if(!pk)return;
+  const m=RMETA[i];
+  document.getElementById('reflex-title').textContent=m.title;
+  document.getElementById('reflex-prompt').textContent=m.prompt;
+  document.getElementById('reflex-text').value=S.reflex[pk.id+'_'+i]||'';
+  openSheet('sh-reflex');
+}
+function saveReflex(){
+  const pk=S.praktika[curPk]; if(!pk)return;
+  S.reflex[pk.id+'_'+curReflex]=document.getElementById('reflex-text').value;
+  saveState(); closeSheet('sh-reflex'); snack('Reflexion gespeichert ✓'); renderStd();
+}
+
+// ════════════════════════════════════════════
+//  SHEET / SNACK UTILS
+// ════════════════════════════════════════════
+function openSheet(id){
+  if(id==='sh-stunden'){
+    document.getElementById('si-dat').value=new Date().toISOString().slice(0,10);
+    document.getElementById('si-pk').innerHTML=S.praktika.map((p,i)=>`<option value="${i}">${p.name}</option>`).join('');
+    document.getElementById('si-pk').value=curPk;
+    document.getElementById('si-typ').value='normal';
+    document.getElementById('si-time-wrap').style.display='block';
+    document.getElementById('si-note').value='';
+    recalc();
+  }
+  if(id==='sh-add-pk'){
+    npkToggles={mobi:true,ferien:false,we:false};
+    ['mobi','ferien','we'].forEach(k=>document.getElementById('npk-tog-'+k).className='tog'+(npkToggles[k]?' on':''));
+    buildColorPicker('npk-colors',COLORS[S.praktika.length%COLORS.length]);
+    document.getElementById('npk-name').value='';
+    document.getElementById('npk-ort').value='';
+    document.getElementById('npk-start').value='';
+    document.getElementById('npk-end').value='';
+    document.getElementById('npk-h').value=200;
+  }
+  document.getElementById(id).classList.add('open');
+}
+function closeSheet(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.backdrop').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)b.classList.remove('open');}));
+
+let _st;
+function snack(msg){
+  const el=document.getElementById('snack');el.textContent=msg;el.classList.add('s');
+  clearTimeout(_st);_st=setTimeout(()=>el.classList.remove('s'),2400);
+}
+
+// ════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════
+if(S.settings.dark) document.documentElement.setAttribute('data-theme','dark');
+renderDash();
+</script>
+</body>
+</html>
